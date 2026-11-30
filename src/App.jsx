@@ -2,6 +2,7 @@ import { Sun, Moon, Menu, X, KeyRound, ArrowRight } from 'lucide-react';
 import { Seal, Svg } from './ui.jsx';
 import * as art from './art.js';
 import Guide from './Guide.jsx';
+import Legal, { LEGAL_TABS } from './Legal.jsx';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { sb, rpc, t, tr, fmt, cls, getLang, setLang, VERSION, authReady, authError } from './lib.js';
 import Public from './Public.jsx';
@@ -214,6 +215,7 @@ export default function App() {
   let page;
   if (!ready) page = <div className="wrap empty">{t('loading')}</div>;
   else if (route[0] === 'news') page = <News key={getLang()} />;
+  else if (route[0] === 'legal') page = <Legal key={getLang()} sub={route[1]} />;
   else if (route[0] === 'guide') page = <Guide key={getLang()} slug={route[1]} />;
   else if (route[0] === 'b' && route[1]) page = <Branch token={route[1]} />;
   else if (route[0] === 'set-password') page = session ? <SetPassword session={session} /> : <Login />;
@@ -235,6 +237,7 @@ export default function App() {
           {session && <>{tab('/app', t('overview'))}{tab('/app/accounts', t('accounts'))}</>}
           {tab('/news', t('news'))}
           {tab('/guide', t('guide'))}
+          {tab('/legal', tr('Điều khoản', 'Legal'))}
           {(me?.is_leader || staff) && tab('/app/tree', t('tree'))}
           {staff && tab('/admin', t('admin'))}
           {session && <a className="mobile-only" href="#/set-password">{t('changePwTitle')}</a>}
@@ -250,7 +253,20 @@ export default function App() {
       {route[0] !== 'set-password' && <PwNudge session={session} />}
       {route[0] !== 'news' && <AlertBanner st={mst} />}
       {page}
-      <footer className="wrap small muted" style={{ paddingBottom: 24 }}>Lionbot · v{VERSION}</footer>
+      <footer className="site-foot"><div className="wrap">
+        <div className="row" style={{ alignItems: 'flex-start', gap: 32 }}>
+          <div className="grow" style={{ display: 'grid', gap: 10, minWidth: 0, flex: '1 1 280px' }}>
+            <a className="logo" href="#/" style={{ justifySelf: 'start' }}><img src="/logo-128.png" alt="" width="34" height="34" /><b>Lionbot</b></a>
+            <span className="small muted" style={{ maxWidth: 380 }}>{tr('Bot vàng AI XAU/USD trên MT5. Tiền nằm trong tài khoản của bạn ở sàn, bot chỉ có quyền giao dịch.', 'AI gold bot for XAU/USD on MT5. Your money stays in your own broker account; the bot can only trade.')}</span>
+          </div>
+          <nav className="foot-links">
+            {LEGAL_TABS.map(([id, vi, en]) => <a key={id} href={'#/legal/' + id}>{tr(vi, en)}</a>)}
+            <a href={session ? '#/guide' : '#/login/lead'}>{tr('Liên hệ', 'Contact')}</a>
+          </nav>
+        </div>
+        <p className="small muted" style={{ margin: 0, lineHeight: 1.6 }}>{tr('Cảnh báo rủi ro: giao dịch vàng, ngoại hối và CFD dùng đòn bẩy có rủi ro cao, bạn có thể mất toàn bộ vốn. Kết quả trong quá khứ không bảo đảm kết quả tương lai. Thông tin trên website không phải lời khuyên đầu tư.', 'Risk warning: trading gold, forex and CFDs with leverage is high risk and you may lose all your capital. Past results do not guarantee future results. Nothing on this website is investment advice.')}</p>
+        <div className="row small muted" style={{ justifyContent: 'space-between' }}><span>© 2026 Lionbot</span><span className="num">v{VERSION}</span></div>
+      </div></footer>
     </>
   );
 }

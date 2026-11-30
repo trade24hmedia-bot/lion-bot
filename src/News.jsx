@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { ArrowUpRight } from 'lucide-react';
 import { tip } from './Charts.jsx';
+import { Gauge } from './Public.jsx';
 import { rpc, fmt, t, tr, locale, getLang } from './lib.js';
 
 // Tin tức vàng + lịch kinh tế + cảnh báo biến động. Ai cũng xem được (không cần đăng nhập).
@@ -97,22 +98,23 @@ export function News() {
   const cnt = lv => (d.news || []).filter(n => n.level === lv && new Date(n.published) > Date.now() - 864e5).length;
   return (
     <main className="wrap">
-      <div className="row"><h1 className="h-lg grow">{tr('Tin tức & cảnh báo vàng', 'Gold news & alerts')}</h1><span className="small muted">{tr('Tự cập nhật mỗi phút', 'Updates every minute')} · {st.updated_at ? vnTime(st.updated_at, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}</span></div>
+      <div className="row" style={{ alignItems: 'flex-end' }}><div className="grow" style={{ display: 'grid', gap: 6 }}><span className="small muted">{tr('Lionbot AI quét tin tức, lịch kinh tế và giá vàng mỗi phút', 'Lionbot AI scans news, the economic calendar and gold prices every minute')}</span><h1 className="serif" style={{ margin: 0, fontSize: 'clamp(28px,3vw,38px)' }}>{tr('Tin tức & cảnh báo vàng', 'Gold news & alerts')}</h1></div><span className="small muted row" style={{ gap: 8 }}><span className="live" style={{ background: 'var(--profit)', color: 'var(--profit)' }} />{tr('Tự cập nhật mỗi phút', 'Updates every minute')} · {st.updated_at ? vnTime(st.updated_at, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}</span></div>
 
       <section className="card" style={{ borderColor: L.c, background: `radial-gradient(70% 140% at 0% 0%, color-mix(in srgb, ${L.c} 20%, transparent), transparent 60%), var(--surface-100)` }}>
-        <div className="row" style={{ alignItems: 'flex-start', gap: 24 }}>
+        <div className="row" style={{ alignItems: 'center', gap: 24 }}>
+          <div style={{ width: 'min(240px,100%)', flex: 'none', display: 'grid', justifyItems: 'center', gap: 2 }}><Gauge lv={Math.max(0, (LV[st.level || 'green']?.n || 1) - 1)} score={lvName(st.level || 'green')} /><span className="small muted">{tr('Mức rủi ro do AI chấm', 'AI-scored risk level')}</span></div>
           <div style={{ display: 'grid', gap: 8, flex: '1 1 320px' }}>
             <span className="label">{tr('Mức cảnh báo hiện tại', 'Current alert level')}</span>
-            <span className="row" style={{ gap: 12 }}><span style={{ fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: 24, lineHeight: '32px', color: L.c }}>{lvName(st.level || 'green')} · {lvDesc(st.level || 'green')}</span><Meter lv={st.level || 'green'} /></span>
+            <span className="serif" style={{ fontWeight: 500, fontSize: 28, lineHeight: '36px', color: L.c, textShadow: `0 0 24px color-mix(in srgb, ${L.c} 45%, transparent)` }}>{lvName(st.level || 'green')} · {lvDesc(st.level || 'green')}</span>
             <span style={{ fontSize: 15, fontWeight: 500 }}>{advice(st)}</span>
             {(st.reasons || []).length > 0 && <ul style={{ margin: '4px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
               {st.reasons.map((r, i) => <li key={i} className="row small" style={{ gap: 8, flexWrap: 'nowrap', alignItems: 'baseline', color: 'var(--ink-2)' }}><Dot lv={r.level} /><span>{r.link ? <a href={r.link} target="_blank" rel="noopener noreferrer">{reasonText(r)}</a> : reasonText(r)}</span></li>)}
             </ul>}
             {st.next_red && <span className="small">{tr('Tin đỏ tiếp theo', 'Next red event')}: <b>{st.next_red.title}</b> ({st.next_red.country}) · {vnTime(st.next_red.at)} · <b style={{ color: 'var(--loss)' }}>{until(st.next_red.at)}</b></span>}
           </div>
-          <div style={{ display: 'grid', gap: 4, minWidth: 210, borderLeft: '1px solid var(--line)', paddingLeft: 24 }}>
+          <div className="card" style={{ gap: 4, minWidth: 220, background: 'var(--surface-200)', boxShadow: '0 0 60px -20px rgba(233,180,76,.45)', borderColor: 'var(--gold-line)' }}>
             <span className="label">{tr('Giá vàng XAU/USD', 'Gold price XAU/USD')}</span>
-            <span className="num-xl">{st.price ? '$' + fmt(st.price) : '—'}</span>
+            <span className="num-xl goldtext" style={{ fontSize: 34 }}>{st.price ? '$' + fmt(st.price) : '—'}</span>
             <span className="small"><span className={'num ' + (Number(st.chg15) >= 0 ? 'pos' : 'neg')}>{sgn(st.chg15)}</span> <span className="muted">{tr('15 phút', '15 min')}</span> · <span className={'num ' + (Number(st.chg60) >= 0 ? 'pos' : 'neg')}>{sgn(st.chg60)}</span> <span className="muted">{tr('60 phút', '60 min')}</span></span>
             <span className="small muted">{tr('Biên độ', 'Range')} 15{tr('p', 'm')} ${fmt(st.range15)} · 60{tr('p', 'm')} ${fmt(st.range60)}</span>
           </div>

@@ -22,6 +22,12 @@ const secLabel = x => (getLang() === 'en' && x?.name_en ? x.name_en : x?.name ||
 const pick = (vi, en) => (getLang() === 'en' && en ? en : vi);
 
 // link video → khung xem
+// tiến độ khách tự đánh dấu, lưu trong trình duyệt
+const doneKey = slug => 'lb_guide_' + slug;
+const readDone = slug => { try { return JSON.parse(localStorage.getItem(doneKey(slug)) || '[]'); } catch { return []; } };
+const saveDone = (slug, ids) => { try { localStorage.setItem(doneKey(slug), JSON.stringify(ids)); } catch {} };
+const Prog = ({ v, n }) => <span style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--surface-300)', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: (n ? v / n * 100 : 0) + '%', background: 'linear-gradient(90deg,var(--gold),var(--gold-hi))', boxShadow: '0 0 12px rgba(233,180,76,.6)', transition: 'width .4s' }} /></span>;
+
 function videoEmbed(u) {
   if (!u) return null;
   let m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{6,})/);
@@ -60,12 +66,25 @@ export default function Guide({ slug }) {
   const b = slug && brokers.find(x => x.slug === slug);
   if (slug && !b) return <main className="wrap"><div className="card empty"><b>{tr('Không tìm thấy sàn này', 'Broker not found')}</b><a className="btn" href="#/guide">← {tr('Danh sách sàn', 'All brokers')}</a></div></main>;
   if (b) return <BrokerGuide b={b} steps={steps.filter(s => s.broker_id === b.id)} sections={secsOf(secs, b.id)} />;
+  const cnt = x => steps.filter(s => s.broker_id === x.id).length;
+  const dn = x => { const ids = new Set(steps.filter(s => s.broker_id === x.id).map(s => s.id)); return readDone(x.slug).filter(i => ids.has(i)).length; };
+  const started = brokers.filter(x => dn(x) > 0), totN = started.reduce((n, x) => n + cnt(x), 0), totD = started.reduce((n, x) => n + dn(x), 0);
   return (
     <main className="wrap">
-      <section className="hero">
-        <Stamp>{tr('Hướng dẫn', 'Guides')}</Stamp>
-        <h1 className="h-display" style={{ margin: 0 }}>{tr('Mở tài khoản & copy bot', 'Open an account & copy the bot')}</h1>
-        <p className="muted" style={{ margin: 0, maxWidth: 680 }}>{tr('Chọn sàn bạn dùng để xem hướng dẫn từng bước bằng hình ảnh và video: đăng ký, xác minh, nạp tiền và cài đặt copy bot Lionbot.', 'Pick your broker to see step-by-step guides with screenshots and video: sign up, verify, deposit and set up Lionbot copying.')}</p>
+      <section className="card gl" style={{ position: 'relative', overflow: 'hidden', padding: 'clamp(20px,3vw,36px)' }}>
+        <div className="row" style={{ alignItems: 'flex-end', gap: 24 }}>
+          <div className="grow" style={{ display: 'grid', gap: 10, minWidth: 0, flex: '1 1 380px' }}>
+            <span className="chip"><span className="live" style={{ background: 'var(--gold)', color: 'var(--gold)' }} />{tr('Hướng dẫn', 'Guides')} · Lionbot AI</span>
+            <h1 className="serif" style={{ margin: 0, fontSize: 'clamp(30px,3.6vw,46px)', lineHeight: 1.15 }}>{tr('Mở tài khoản & kết nối ', 'Open an account & connect ')}<span className="goldtext">{tr('bot AI', 'the AI bot')}</span></h1>
+            <p className="muted" style={{ margin: 0, maxWidth: 640 }}>{tr('Chọn sàn bạn dùng để xem hướng dẫn từng bước bằng hình ảnh và video: đăng ký, xác minh, nạp tiền và cài đặt copy bot Lionbot. Đánh dấu từng bước đã xong để theo dõi tiến độ.', 'Pick your broker for step-by-step guides with screenshots and video: sign up, verify, deposit and set up Lionbot copying. Tick each step to track your progress.')}</p>
+          </div>
+          <div className="card" style={{ flex: '0 1 300px', gap: 8, background: 'var(--surface-200)' }}>
+            <span className="small muted">{tr('Tiến độ của bạn', 'Your progress')}</span>
+            <span className="num" style={{ fontSize: 26 }}>{totN ? Math.round(totD / totN * 100) : 0}%</span>
+            <Prog v={totD} n={totN || 1} />
+            <span className="small muted">{totN ? totD + '/' + totN + tr(' bước đã xong', ' steps done') : tr('Chưa bắt đầu, chọn sàn bên dưới', 'Not started yet, pick a broker below')}</span>
+          </div>
+        </div>
       </section>
       <section className="card">
         <div className="row" style={{ alignItems: 'center' }}>
@@ -77,11 +96,12 @@ export default function Guide({ slug }) {
         </div>
       </section>
       <div className="guide-grid">
-        {brokers.map(x => { const n = steps.filter(s => s.broker_id === x.id).length; return (
-          <a key={x.id} href={'#/guide/' + x.slug} className="card" style={{ color: 'var(--ink)', textDecoration: 'none', border: '1px solid var(--line)', alignContent: 'start' }}>
+        {brokers.map(x => { const n = cnt(x), d = dn(x); return (
+          <a key={x.id} href={'#/guide/' + x.slug} className="card gcard" style={{ color: 'var(--ink)', textDecoration: 'none', alignContent: 'start' }}>
             <div className="row" style={{ flexWrap: 'nowrap', gap: 16 }}><Logo b={x} size={84} /><div style={{ minWidth: 0 }}><div className="title" style={{ fontSize: 24 }}>{x.name}</div><div className="small muted">{n ? n + tr(' bước hướng dẫn', ' steps') : tr('Đang cập nhật', 'Coming soon')}</div></div></div>
             {pick(x.intro, x.intro_en) && <p className="muted" style={{ margin: 0 }}>{pick(x.intro, x.intro_en)}</p>}
-            <span className="btn pri" style={{ justifySelf: 'start' }}>{tr('Xem hướng dẫn →', 'Open guide →')}</span>
+            {n > 0 && <div style={{ display: 'grid', gap: 6 }}><span className="small" style={{ color: d ? 'var(--gold)' : 'var(--ink-muted)' }}>{d === n ? tr('Bạn đã làm xong tất cả các bước', 'You finished every step') : tr('Bạn đã làm ' + d + '/' + n + ' bước', 'You did ' + d + '/' + n + ' steps')}</span><Prog v={d} n={n} /></div>}
+            <span className="btn pri" style={{ justifySelf: 'start' }}>{d ? tr('Làm tiếp →', 'Continue →') : tr('Xem hướng dẫn →', 'Open guide →')}</span>
           </a>); })}
       </div>
       {!brokers.length && <div className="empty">{tr('Chưa có hướng dẫn', 'No guides yet')}</div>}
@@ -96,6 +116,10 @@ function BrokerGuide({ b, steps, sections }) {
   useEffect(() => { const f = e => e.key === 'Escape' && setZoom(null); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
   const list = steps.filter(x => x.section === sec).sort((x, y) => x.sort - y.sort);
   const copy = async v => { try { await navigator.clipboard.writeText(v); setMsg(tr('Đã chép', 'Copied')); } catch { setMsg(v); } setTimeout(() => setMsg(''), 2000); };
+  const [done, setDone] = useState(() => readDone(b.slug));
+  const toggle = id => { const n = done.includes(id) ? done.filter(x => x !== id) : [...done, id]; setDone(n); saveDone(b.slug, n); };
+  const nDone = steps.filter(s => done.includes(s.id)).length;
+  const go = k => { setSec(k); scrollTo({ top: 0, behavior: 'smooth' }); };
   const before = secs.indexOf(sec);
   const offset = secs.slice(0, before).reduce((n, k) => n + steps.filter(x => x.section === k).length, 0);
   return (
@@ -110,16 +134,18 @@ function BrokerGuide({ b, steps, sections }) {
           {b.ref_code && <span className="row" style={{ gap: 6 }}><span className="small muted">{tr('Mã giới thiệu', 'Referral code')}</span><span className="key" style={{ fontSize: 15 }}>{b.ref_code}</span><button className="btn sm" onClick={() => copy(b.ref_code)}>{tr('Chép', 'Copy')}</button></span>}
           {msg && <span className="pill ok">{msg}</span>}
         </div>}
+        {steps.length > 0 && <div style={{ display: 'grid', gap: 6 }}><div className="row small" style={{ justifyContent: 'space-between' }}><span className="muted">{tr('Tiến độ của bạn', 'Your progress')}</span><span className="num" style={{ color: 'var(--gold)' }}>{nDone}/{steps.length}</span></div><Prog v={nDone} n={steps.length} /></div>}
       </section>
 
       {!steps.length ? <div className="card empty"><b>{tr('Hướng dẫn đang được cập nhật', 'This guide is being prepared')}</b><span>{tr('Vui lòng quay lại sau hoặc liên hệ người giới thiệu để được hỗ trợ.', 'Please check back later or contact the person who referred you.')}</span></div> : <>
-        {secs.length > 1 && <div className="seg" style={{ justifySelf: 'start', flexWrap: 'wrap' }}>{secs.map((k, i) => <button key={k} className={sec === k ? 'on' : ''} onClick={() => { setSec(k); scrollTo({ top: 0, behavior: 'smooth' }); }}>{i + 1}. {secName(k)}</button>)}</div>}
+        {secs.length > 1 && <div className="seg" style={{ justifySelf: 'start', flexWrap: 'wrap' }}>{secs.map((k, i) => <button key={k} className={sec === k ? 'on' : ''} onClick={() => go(k)}>{i + 1}. {secName(k)}{steps.filter(x => x.section === k).every(x => done.includes(x.id)) ? ' ✓' : ''}</button>)}</div>}
         <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
           {list.map((s, i) => (
-            <section key={s.id} className="card">
-              <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-                <span className="num" style={{ flex: 'none', width: 36, height: 36, borderRadius: 99, background: 'var(--brand)', color: 'var(--on-brand)', display: 'grid', placeItems: 'center', fontWeight: 600 }}>{offset + i + 1}</span>
-                <div style={{ display: 'grid', gap: 6, minWidth: 0 }}><div className="title">{pick(s.title, s.title_en)}</div>
+            <section key={s.id} className={'card' + (done.includes(s.id) ? ' step-done' : '')}>
+              <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', gap: 18 }}>
+                <span className="serif goldtext" style={{ flex: 'none', fontSize: 44, lineHeight: 1, minWidth: 48 }}>{String(offset + i + 1).padStart(2, '0')}</span>
+                <div className="grow" style={{ display: 'grid', gap: 6, minWidth: 0 }}><div className="row" style={{ alignItems: 'flex-start' }}><div className="title grow">{pick(s.title, s.title_en)}</div>
+                  <button type="button" className={'btn sm' + (done.includes(s.id) ? ' pri' : '')} style={{ marginLeft: 'auto' }} onClick={() => toggle(s.id)}>{done.includes(s.id) ? '✓ ' + tr('Đã làm xong', 'Done') : tr('Đánh dấu đã làm', 'Mark as done')}</button></div>
                   {pick(s.body, s.body_en) && <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{linkify(pick(s.body, s.body_en))}</div>}</div>
               </div>
               {s.images?.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: s.images.length === 1 ? 'minmax(0,760px)' : 'repeat(auto-fill,minmax(min(100%,240px),1fr))', gap: 10 }}>
@@ -129,7 +155,8 @@ function BrokerGuide({ b, steps, sections }) {
               {s.video_url && <Video url={s.video_url} />}
             </section>))}
         </div>
-        {secs.indexOf(sec) < secs.length - 1 && <button className="btn pri" style={{ justifySelf: 'start' }} onClick={() => { setSec(secs[secs.indexOf(sec) + 1]); scrollTo({ top: 0, behavior: 'smooth' }); }}>{tr('Tiếp theo', 'Next')}: {secName(secs[secs.indexOf(sec) + 1])} →</button>}
+        <div className="row">{before > 0 && <button className="btn" onClick={() => go(secs[before - 1])}>← {secName(secs[before - 1])}</button>}
+          {before < secs.length - 1 && <button className="btn pri" onClick={() => go(secs[before + 1])}>{tr('Tiếp theo', 'Next')}: {secName(secs[before + 1])} →</button>}</div>
       </>}
       {zoom && <div className="overlay" onClick={() => setZoom(null)} style={{ alignItems: 'center', cursor: 'zoom-out' }}><img src={zoom} alt="" style={{ maxWidth: '100%', maxHeight: '92vh', borderRadius: 8 }} /></div>}
     </main>

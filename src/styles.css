@@ -291,3 +291,26 @@ td.num .small,td.num .muted,.num .small.muted{font-family:var(--font-sans);font-
 .kpi-hi{background:radial-gradient(120% 120% at 0% 0%,rgba(47,191,134,.14),transparent 55%) padding-box,linear-gradient(var(--surface-100),var(--surface-100)) padding-box,linear-gradient(160deg,rgba(47,191,134,.55),rgba(255,255,255,.05) 40%,rgba(233,172,63,.3)) border-box!important}
 .kpi-hi .num-xl{text-shadow:0 0 28px rgba(47,191,134,.3)}
 .acc-head{background:radial-gradient(80% 140% at 100% 0%,rgba(233,172,63,.12),transparent 60%) padding-box,linear-gradient(var(--surface-100),var(--surface-100)) padding-box,linear-gradient(160deg,rgba(247,213,138,.5),rgba(255,255,255,.06) 35%,rgba(233,172,63,.3)) border-box!important}
+.kpis4{grid-template-columns:1.4fr 1fr 1fr 1fr}
+@media (max-width:980px){.kpis4{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.kpis4{grid-template-columns:1fr}}
+.grid-ov{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--space-4)}
+@media (max-width:900px){.grid-ov{grid-template-columns:minmax(0,1fr)}}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.heat .hd{aspect-ratio:1.4;border-radius:8px;border:1px solid var(--line);font:500 11px var(--font-mono);color:var(--ink-2);cursor:pointer;padding:0;transition:box-shadow .2s}
+.heat .hd:disabled{cursor:default;opacity:.35}
+.heat .hd.on{box-shadow:0 0 0 2px var(--ink),0 0 16px rgba(47,191,134,.5)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.gcard{border:1px solid var(--line);transition:border-color .25s,box-shadow .25s,transform .25s}
+.gcard:hover{border-color:var(--gold-line);box-shadow:0 0 40px -16px rgba(233,180,76,.5);transform:translateY(-2px)}
+.step-done{border-color:var(--gold-line)}
+.step-done .goldtext{opacity:.55}
+.site-foot{border-top:1px solid var(--line);margin-top:48px;padding:36px 0 28px;background:linear-gradient(180deg,transparent,rgba(233,180,76,.03))}
+.site-foot .wrap{display:grid;gap:20px}
+.foot-links{display:flex;flex-wrap:wrap;gap:10px 22px}
+.foot-links a{color:var(--ink-2);font-size:14px;text-decoration:none}
+.foot-links a:hover{color:var(--gold)}
+.seg a{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:var(--radius-md);color:var(--ink-2);font-size:13px}
+.seg a:hover{color:var(--ink)}
+.seg a.on{background:var(--surface-200);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.legal{max-width:960px}

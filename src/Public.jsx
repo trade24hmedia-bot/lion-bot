@@ -12,7 +12,7 @@ const LV = [['var(--profit)', 'Xanh', 'Green', 'Thị trường bình thường'
   ['var(--loss)', 'Đỏ', 'Red', 'Tin rất mạnh của Mỹ', 'Major US news', 'Nên tắt bot hoặc giảm vol mạnh', 'Consider pausing the bot or cutting volume hard', '240,86,110', 'red']];
 const SCORE = [12, 32, 58, 81];
 
-function Gauge({ lv, score }) {
+export function Gauge({ lv, score }) {
   const cx = 120, cy = 130, R = 100, p = a => [cx + R * Math.cos(Math.PI * (1 - a)), cy - R * Math.sin(Math.PI * (1 - a))];
   const ang = ((lv + 0.5) / 4 - 0.5) * 180;
   return (
@@ -21,7 +21,7 @@ function Gauge({ lv, score }) {
       {Array.from({ length: 21 }, (_, t) => { const a = t / 20, r1 = R - 14, r2 = R - (t % 5 ? 20 : 26); return <line key={t} x1={cx + r1 * Math.cos(Math.PI * (1 - a))} y1={cy - r1 * Math.sin(Math.PI * (1 - a))} x2={cx + r2 * Math.cos(Math.PI * (1 - a))} y2={cy - r2 * Math.sin(Math.PI * (1 - a))} stroke="var(--line-strong)" />; })}
       <g className="needle2" style={{ transformOrigin: `${cx}px ${cy}px`, transform: `rotate(${ang}deg)` }}><line x1={cx} y1={cy} x2={cx} y2={cy - R + 30} stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" /></g>
       <circle cx={cx} cy={cy} r="7" fill="var(--ink)" />
-      <text x={cx} y={cy - 38} textAnchor="middle" style={{ font: '500 24px var(--font-mono)', fill: LV[lv][0] }}>{score}</text>
+      <text x={cx} y={cy - 38} textAnchor="middle" style={{ font: typeof score === 'number' ? '500 24px var(--font-mono)' : '600 22px var(--font-sans, sans-serif)', fill: LV[lv][0] }}>{score}</text>
     </svg>
   );
 }
