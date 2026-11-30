@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { rpc, t, usd, signedUsd, signed, fmt, cls, vnDate, monthLabel, minsAgo } from './lib.js';
 import { tr } from './lib.js';
 import { LineArea } from './Charts.jsx';
-import { usePeriod, Stamp } from './ui.jsx';
+import { usePeriod, Stamp, Seal } from './ui.jsx';
 import { Link2 } from 'lucide-react';
 
 function useRpc(name, args, deps) {
@@ -58,7 +58,7 @@ export function Overview({ me }) {
       {head}
       <section className="kpis">
         <div className="kpi"><span className="label">{t('capitalRun')}</span><span className="num-xl">{usd(cap)}</span><span className="sub">{run.length} {t('accounts').toLowerCase()}</span></div>
-        <div className="kpi"><span className="label">{t('profitPeriod')}</span><span className={'num-xl ' + cls(pn)}>{signedUsd(pn)}</span><span className="sub"><span className={cls(pn)}>{base > 0 ? pctTxt(Math.round(pn / base * 10000) / 100) : '—'}</span> {tr('so với vốn đầu kỳ', 'vs opening capital')}</span></div>
+        <div className="kpi gl kpi-hi"><span className="label">{t('profitPeriod')}</span><span className={'num-xl ' + cls(pn)}>{signedUsd(pn)}</span><span className="sub"><span className={cls(pn)}>{base > 0 ? pctTxt(Math.round(pn / base * 10000) / 100) : '—'}</span> {tr('so với vốn đầu kỳ', 'vs opening capital')}</span></div>
         <div className="kpi"><span className="label">{t('depositPeriod')}</span><span className="num-xl">{usd(dep)}</span><span className="sub">{t('profitAll')}: {signedUsd(sum('profit_total_usd'))}</span></div>
       </section>
       <section className="card"><div className="title">{t('cumPeriod')}</div>
@@ -114,7 +114,7 @@ export function AccountDetail({ id }) {
   return (
     <main className="wrap">
       <a href="#/app/accounts" className="small">{t('back')}</a>
-      <div className="row"><h1 className="h-lg grow num">{a?.account_mask || '…'}</h1>{a && <span className="small muted">{a.broker} · {a.currency}{a.status === 'stopped' ? ' · ' + tr('Đã dừng', 'Stopped') : ''}</span>}{a && !a.is_mine && <span className="ta">{a.customer_name}</span>}</div>
+      <section className="card gl acc-head"><div className="row" style={{ gap: 20, flexWrap: 'nowrap' }}><Seal size={96} /><div className="grow" style={{ display: 'grid', gap: 4, minWidth: 0 }}><span className="small muted">{tr('Tài khoản MT5 · Lionbot AI giám sát', 'MT5 account · monitored by Lionbot AI')}</span><h1 className="h-lg num" style={{ margin: 0 }}>{a?.account_mask || '…'}</h1>{a && <span className="small muted">{a.broker} · {a.currency}{a.status === 'stopped' ? ' · ' + tr('Đã dừng', 'Stopped') : ' · ' + tr('đang chạy', 'running')}</span>}</div>{a && !a.is_mine && <span className="ta">{a.customer_name}</span>}</div></section>
       {a && <section className="kpis">
         <div className="kpi"><span className="label">{t('myCapital')}</span><span className="num-xl">{usd(a.capital_usd)}</span><span className="sub">{fmt(a.capital)} {a.currency}</span></div>
         <div className="kpi"><span className="label">{t('profitMonth')}</span><span className={'num-xl ' + cls(a.profit_month_usd)}>{signedUsd(a.profit_month_usd)}</span><span className="sub">{signed(a.profit_month)} {a.currency}</span></div>

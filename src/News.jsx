@@ -99,7 +99,7 @@ export function News() {
     <main className="wrap">
       <div className="row"><h1 className="h-lg grow">{tr('Tin tức & cảnh báo vàng', 'Gold news & alerts')}</h1><span className="small muted">{tr('Tự cập nhật mỗi phút', 'Updates every minute')} · {st.updated_at ? vnTime(st.updated_at, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}</span></div>
 
-      <section className="card">
+      <section className="card" style={{ borderColor: L.c, background: `radial-gradient(70% 140% at 0% 0%, color-mix(in srgb, ${L.c} 20%, transparent), transparent 60%), var(--surface-100)` }}>
         <div className="row" style={{ alignItems: 'flex-start', gap: 24 }}>
           <div style={{ display: 'grid', gap: 8, flex: '1 1 320px' }}>
             <span className="label">{tr('Mức cảnh báo hiện tại', 'Current alert level')}</span>

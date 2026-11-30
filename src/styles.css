@@ -288,3 +288,6 @@ td.num .small,td.num .muted,.num .small.muted{font-family:var(--font-sans);font-
   .g2x{grid-template-columns:minmax(0,1fr)!important;gap:24px!important}.bento{grid-template-columns:1fr}.bento>*{grid-column:auto!important}
   .auth{grid-template-columns:1fr}.auth .side{display:none}.steps-line{display:none}.hide-m{display:none!important}
 }
+.kpi-hi{background:radial-gradient(120% 120% at 0% 0%,rgba(47,191,134,.14),transparent 55%) padding-box,linear-gradient(var(--surface-100),var(--surface-100)) padding-box,linear-gradient(160deg,rgba(47,191,134,.55),rgba(255,255,255,.05) 40%,rgba(233,172,63,.3)) border-box!important}
+.kpi-hi .num-xl{text-shadow:0 0 28px rgba(47,191,134,.3)}
+.acc-head{background:radial-gradient(80% 140% at 100% 0%,rgba(233,172,63,.12),transparent 60%) padding-box,linear-gradient(var(--surface-100),var(--surface-100)) padding-box,linear-gradient(160deg,rgba(247,213,138,.5),rgba(255,255,255,.06) 35%,rgba(233,172,63,.3)) border-box!important}
