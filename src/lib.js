@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
-export const VERSION = '1.16.0';
+export const VERSION = '1.17.0';
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'implicit' }
 });
@@ -30,12 +30,12 @@ export const authReady = (() => {
 const DICT = {
   vi: {
     login: 'Đăng nhập', logout: 'Thoát', overview: 'Tổng quan', accounts: 'Tài khoản', tree: 'Hệ thống', admin: 'Quản trị',
-    heroTitle: 'Kết quả thật của bot vàng Lion Bot, chốt từ MT5 mỗi ngày',
-    heroSub: 'Số tổng của toàn bộ tài khoản đang chạy Lion Bot. Đăng nhập để xem vốn, lãi/lỗ và lịch sử từng tài khoản của bạn.',
+    heroTitle: 'Kết quả thật của bot vàng Lionbot, chốt từ MT5 mỗi ngày',
+    heroSub: 'Số tổng của toàn bộ tài khoản đang chạy Lionbot. Đăng nhập để xem vốn, lãi/lỗ và lịch sử từng tài khoản của bạn.',
     capital: 'Tổng vốn đang chạy', profitTotal: 'Tổng lợi nhuận', accountsCount: 'Số tài khoản', growthMonth: 'Tăng trưởng tháng này',
     cumProfit: 'Lợi nhuận lũy kế (USD)', monthly: 'Tăng trưởng theo tháng', month: 'Tháng', profit: 'Lãi/lỗ', pct: '%',
     disclaimer: 'Kết quả quá khứ không đảm bảo kết quả tương lai. Giao dịch vàng có rủi ro mất vốn.',
-    emailLabel: 'Email đã đăng ký với Lion Bot', sendLink: 'Gửi link đăng nhập', sent: 'Đã gửi link đăng nhập tới email của bạn. Mở email trên thiết bị này và bấm vào link.',
+    emailLabel: 'Email đã đăng ký với Lionbot', sendLink: 'Gửi link đăng nhập', sent: 'Đã gửi link đăng nhập tới email của bạn. Mở email trên thiết bị này và bấm vào link.',
     loginHint: 'Lần đầu: chọn "Gửi link qua email", vào được rồi đặt mật khẩu. Từ lần sau chỉ cần email + mật khẩu.',
     tabPassword: 'Email + mật khẩu', tabLink: 'Gửi link qua email', password: 'Mật khẩu', password2: 'Nhập lại mật khẩu', forgot: 'Quên mật khẩu?',
     badLogin: 'Sai email hoặc mật khẩu. Nếu chưa đặt mật khẩu, hãy chọn "Gửi link qua email" để đăng nhập lần đầu rồi đặt mật khẩu.',
@@ -45,7 +45,7 @@ const DICT = {
     pwNudge: 'Đặt mật khẩu để lần sau đăng nhập nhanh, không cần mở email.', later: 'Để sau', signingIn: 'Đang đăng nhập…',
     myCapital: 'Vốn của tôi', profitMonth: 'Lãi tháng này', profitAll: 'Lãi từ đầu', growth: 'Tăng trưởng tháng',
     myAccounts: 'Tài khoản đang chạy', downline: 'Tài khoản tuyến dưới', broker: 'Sàn', customer: 'Khách hàng',
-    noAccount: 'Chưa có tài khoản nào gắn với email này', noAccountHint: 'Liên hệ Lion Bot để được gắn tài khoản giao dịch vào email của bạn.',
+    noAccount: 'Chưa có tài khoản nào gắn với email này', noAccountHint: 'Liên hệ Lionbot để được gắn tài khoản giao dịch vào email của bạn.',
     back: '← Quay lại', balanceChart: 'Số dư theo ngày', months: 'Kết quả theo tháng', transfers: 'Nạp / rút gần đây',
     deposit: 'Nạp', withdraw: 'Rút', startBal: 'Vốn đầu tháng', none: 'Chưa có dữ liệu',
     treeTitle: 'Hệ thống của tôi', wholeBranch: 'Cả nhánh', ownAcc: 'TK trực tiếp', allAcc: 'TK cả nhánh', leader: 'Trưởng nhánh',
@@ -57,12 +57,12 @@ const DICT = {
   },
   en: {
     login: 'Sign in', logout: 'Sign out', overview: 'Overview', accounts: 'Accounts', tree: 'Network', admin: 'Admin',
-    heroTitle: 'Real results of the Lion Bot gold bot, taken from MT5 every day',
-    heroSub: 'Totals across every account running Lion Bot. Sign in to see the capital, profit and history of each of your accounts.',
+    heroTitle: 'Real results of the Lionbot gold bot, taken from MT5 every day',
+    heroSub: 'Totals across every account running Lionbot. Sign in to see the capital, profit and history of each of your accounts.',
     capital: 'Capital running', profitTotal: 'Total profit', accountsCount: 'Accounts', growthMonth: 'Growth this month',
     cumProfit: 'Cumulative profit (USD)', monthly: 'Monthly growth', month: 'Month', profit: 'P/L', pct: '%',
     disclaimer: 'Past results do not guarantee future results. Gold trading carries a risk of loss.',
-    emailLabel: 'Email registered with Lion Bot', sendLink: 'Send sign-in link', sent: 'We sent a sign-in link to your email. Open it on this device and tap the link.',
+    emailLabel: 'Email registered with Lionbot', sendLink: 'Send sign-in link', sent: 'We sent a sign-in link to your email. Open it on this device and tap the link.',
     loginHint: 'First time: choose "Email me a link", then set a password. Next time just use email + password.',
     tabPassword: 'Email + password', tabLink: 'Email me a link', password: 'Password', password2: 'Repeat password', forgot: 'Forgot password?',
     badLogin: 'Wrong email or password. If you have not set a password yet, use "Email me a link" first, then set one.',
@@ -72,7 +72,7 @@ const DICT = {
     pwNudge: 'Set a password so next time you can sign in without opening your email.', later: 'Later', signingIn: 'Signing in…',
     myCapital: 'My capital', profitMonth: 'Profit this month', profitAll: 'Profit to date', growth: 'Monthly growth',
     myAccounts: 'Running accounts', downline: 'Downline accounts', broker: 'Broker', customer: 'Customer',
-    noAccount: 'No account is linked to this email yet', noAccountHint: 'Contact Lion Bot to link your trading account to your email.',
+    noAccount: 'No account is linked to this email yet', noAccountHint: 'Contact Lionbot to link your trading account to your email.',
     back: '← Back', balanceChart: 'Daily balance', months: 'Monthly results', transfers: 'Recent deposits / withdrawals',
     deposit: 'Deposit', withdraw: 'Withdrawal', startBal: 'Start of month', none: 'No data yet',
     treeTitle: 'My network', wholeBranch: 'Whole branch', ownAcc: 'Direct accounts', allAcc: 'Branch accounts', leader: 'Leader',

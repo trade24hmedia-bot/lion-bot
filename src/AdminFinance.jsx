@@ -343,7 +343,7 @@ export function Telegram({ say }) {
 
       {edit && <Modal title={edit.id ? 'Sửa nhóm' : 'Thêm nhóm nhận tin'} onClose={() => setEdit(null)} onSave={save} saving={saving}>
         <div className="form">
-          <F label="Tên gợi nhớ"><input id="tg-name" value={edit.name || ''} onChange={e => setEdit({ ...edit, name: e.target.value })} placeholder="Nhóm khách Lion Bot" /></F>
+          <F label="Tên gợi nhớ"><input id="tg-name" value={edit.name || ''} onChange={e => setEdit({ ...edit, name: e.target.value })} placeholder="Nhóm khách Lionbot" /></F>
           <F label="Chat id (nhóm thường là số âm, ví dụ -100…)"><input id="tg-chat" value={edit.chat_id || ''} onChange={e => setEdit({ ...edit, chat_id: e.target.value })} /></F>
           <F label="Gửi từ mức"><select id="tg-level" value={edit.min_level} onChange={e => setEdit({ ...edit, min_level: e.target.value })}><option value="orange">Cam + Đỏ</option><option value="red">Chỉ Đỏ</option></select></F>
           <F label="Trạng thái"><Ck k="enabled" l="Đang gửi" /></F>

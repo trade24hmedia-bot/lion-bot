@@ -62,3 +62,34 @@ export function usePeriod(initial = 'month') {
     </div>);
   return [range, ui];
 }
+
+// ===== 1.17: con dấu logo (vòng chữ xoay, logo đứng im), hiện dần khi cuộn, khung SVG từ chuỗi
+export function Seal({ size = 112 }) {
+  const c = size / 2, r = c - 1.5, tr2 = r - (size > 80 ? 9 : 6), fs = size > 120 ? 10.5 : size > 80 ? 9 : 0;
+  const inner = fs ? r - (size > 120 ? 18 : 15) : r - 5, id = 'sp' + size;
+  return (
+    <div className="seal" style={{ width: size, height: size }}>
+      <svg className="ring" viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+        <circle cx={c} cy={c} r={r} fill="none" stroke="var(--gold-line)" />
+        {fs ? <>
+          <circle cx={c} cy={c} r={inner + 1} fill="none" stroke="var(--gold-line)" />
+          <defs><path id={id} d={`M ${c},${c} m -${tr2},0 a ${tr2},${tr2} 0 1,1 ${2 * tr2},0 a ${tr2},${tr2} 0 1,1 -${2 * tr2},0`} /></defs>
+          <text style={{ font: `500 ${fs}px var(--font-sans)`, fill: 'var(--brand)', letterSpacing: '.12em' }}><textPath href={'#' + id}>LIONBOT AI · XAU/USD · MT5 · THUẬT TOÁN 24/5 ·</textPath></text>
+        </> : <circle cx={c} cy={c} r={r - 3} fill="none" stroke="var(--brand)" strokeWidth="1.5" strokeDasharray="2 4" />}
+      </svg>
+      <img src="/logo-128.png" alt="Lionbot" style={{ left: c - inner + 2, top: c - inner + 2, width: 2 * inner - 4, height: 2 * inner - 4 }} />
+    </div>
+  );
+}
+export function Svg({ html, viewBox, className, style, preserve }) {
+  return <svg className={className} viewBox={viewBox} style={style} preserveAspectRatio={preserve} aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+export function useReveal(dep) {
+  useEffect(() => {
+    const els = document.querySelectorAll('.rv:not(.in)');
+    if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.12 });
+    els.forEach(e => io.observe(e));
+    return () => io.disconnect();
+  }, [dep]);
+}

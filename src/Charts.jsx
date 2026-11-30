@@ -1,4 +1,4 @@
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar, Cell, ReferenceLine, ReferenceDot } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar, Cell, ReferenceLine, ReferenceDot } from 'recharts';
 import { fmt, vnDate, monthLabel } from './lib.js';
 
 // Biểu đồ: lưới mờ, nhãn mono nhạt, 1 đường vàng, đánh dấu giá trị cuối
@@ -21,16 +21,17 @@ export function LineArea({ data, x, y, height = 280, prefix = '', signed = false
   return (
     <div style={{ width: '100%', height }}>
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 28, right: 44, left: 0, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 28, right: 44, left: 0, bottom: 0 }}>
+          <defs><linearGradient id="lbArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--brand-fill)" stopOpacity={0.28} /><stop offset="100%" stopColor="var(--brand-fill)" stopOpacity={0} /></linearGradient></defs>
           <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis dataKey={x} {...axis} tickFormatter={fx} minTickGap={32} dy={6} />
           <YAxis {...axis} width={60} tickFormatter={v => compact(v, prefix)} domain={['auto', 'auto']} />
           {signed && <ReferenceLine y={0} stroke="var(--line-strong)" />}
           <Tooltip {...tip} formatter={v => [signed ? signedFmt(Number(v), prefix) : prefix + fmt(v), '']} labelFormatter={v => (xFmt ? xFmt(v) : vnDate(v))} />
-          <Line type="monotone" dataKey={y} stroke="var(--brand)" strokeWidth={2} dot={false} activeDot={{ r: 4, fill: 'var(--surface-100)', stroke: 'var(--brand)', strokeWidth: 2 }} isAnimationActive={false} />
+          <Area type="monotone" dataKey={y} stroke="var(--brand)" strokeWidth={2.2} fill="url(#lbArea)" baseValue={signed ? 0 : "dataMin"} dot={false} activeDot={{ r: 4, fill: 'var(--surface-100)', stroke: 'var(--brand)', strokeWidth: 2 }} isAnimationActive={false} />
           <ReferenceDot x={last[x]} y={last[y]} r={4} fill="var(--surface-100)" stroke="var(--brand)" strokeWidth={2}
             label={{ value: lastTxt, position: 'top', offset: 10, fill: 'var(--ink)', fontSize: 12, fontFamily: 'var(--font-mono)' }} />
-        </LineChart>
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );

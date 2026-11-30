@@ -1,7 +1,9 @@
-import { Sun, Moon, Menu, X, KeyRound } from 'lucide-react';
+import { Sun, Moon, Menu, X, KeyRound, ArrowRight } from 'lucide-react';
+import { Seal, Svg } from './ui.jsx';
+import * as art from './art.js';
 import Guide from './Guide.jsx';
-import { useEffect, useState, useCallback } from 'react';
-import { sb, rpc, t, getLang, setLang, VERSION, authReady, authError } from './lib.js';
+import { useEffect, useState, useCallback, useMemo } from 'react';
+import { sb, rpc, t, tr, fmt, cls, getLang, setLang, VERSION, authReady, authError } from './lib.js';
 import Public from './Public.jsx';
 import Branch from './Branch.jsx';
 import { News, AlertBanner, useMarketStatus } from './News.jsx';
@@ -26,7 +28,8 @@ function PwInput({ id, value, onChange, auto, label }) {
   );
 }
 
-function Login() {
+function Login({ lead }) {
+  const [showPw, setShowPw] = useState(false);
   const [mode, setMode] = useState(() => { try { return localStorage.getItem('lb.loginMode') || 'password'; } catch { return 'password'; } });
   const [email, setEmail] = useState(() => { try { return localStorage.getItem('lb.email') || ''; } catch { return ''; } });
   const [pw, setPw] = useState(''); const [state, setState] = useState(''); const [info, setInfo] = useState('');
@@ -53,19 +56,90 @@ function Login() {
     const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: location.origin + '/' });
     if (error) setErr(error.message); else setInfo(t('resetSent'));
   };
+  if (lead) return <AuthShell><LeadForm /></AuthShell>;
   return (
-    <div className="login wrap"><form className="card" onSubmit={submit}>
-      <h1 className="h-lg">{t('login')}</h1>
-      <div className="seg" style={{ alignSelf: 'start' }}>{[['password', t('tabPassword')], ['link', t('tabLink')]].map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => pick(k)}>{l}</button>)}</div>
-      <p className="muted small" style={{ margin: 0 }}>{mode === 'password' ? t('loginHint') : t('linkHint')}</p>
-      <label className="field">{t('emailLabel')}<input id="login-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
-      {mode === 'password' && <PwInput id="login-pw" value={pw} onChange={setPw} auto="current-password" label={t('password')} />}
-      {err && <div className="neg small">{err}</div>}
-      {info && <div className="pill ok" style={{ whiteSpace: 'normal', padding: '10px 12px', borderRadius: 10 }}>{info}</div>}
-      {mode === 'link' && state === 'sent' ? <div className="pill ok" style={{ whiteSpace: 'normal', padding: '10px 12px', borderRadius: 10 }}>{t('sent')}</div>
-        : <button className="btn pri" disabled={state === 'sending'}>{state === 'sending' ? (mode === 'password' ? t('signingIn') : t('loading')) : mode === 'password' ? t('login') : t('sendLink')}</button>}
-      {mode === 'password' && <button type="button" className="btn sm" style={{ justifySelf: 'start', width: 'fit-content' }} onClick={forgot}>{t('forgot')}</button>}
-    </form></div>
+    <AuthShell>
+      <div className="av">
+        <div className="row" style={{ gap: 12, marginBottom: 22, flexWrap: 'nowrap' }}><Seal size={56} /><div><h1 style={{ fontSize: 22, lineHeight: '28px', margin: 0, fontWeight: 500 }}>{t('login')}</h1><div className="small muted">{tr('Dành cho khách hàng và đội ngũ Lionbot', 'For Lionbot clients and team')}</div></div></div>
+        <div className="seg" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', marginBottom: 18 }}>{[['password', t('tabPassword')], ['link', t('tabLink')]].map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} style={{ justifyContent: 'center' }} onClick={() => pick(k)}>{l}</button>)}</div>
+        <form className="form" onSubmit={submit}>
+          <label>{t('emailLabel')}<input id="login-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="ten@email.com" /></label>
+          {mode === 'password' ? <label><span className="row" style={{ justifyContent: 'space-between' }}>{t('password')}<button type="button" className="small" style={{ background: 'none', border: 0, color: 'var(--brand)', cursor: 'pointer', padding: 0 }} onClick={forgot}>{t('forgot')}</button></span>
+            <span className="pw"><input id="login-pw" type={showPw ? 'text' : 'password'} required minLength={8} value={pw} onChange={e => setPw(e.target.value)} autoComplete="current-password" placeholder="••••••••" /><button type="button" onClick={() => setShowPw(!showPw)}>{showPw ? t('hidePw') : t('showPw')}</button></span></label>
+            : <div className="small" style={{ padding: '10px 12px', border: '1px solid var(--gold-line)', background: 'var(--gold-faint)', borderRadius: 10, color: 'var(--ink-2)' }}>{t('linkHint')}</div>}
+          {err && <div className="neg small">{err}</div>}
+          {info && <div className="pill ok" style={{ whiteSpace: 'normal', padding: '10px 12px', borderRadius: 10 }}>{info}</div>}
+          {mode === 'link' && state === 'sent' ? <div className="pill ok" style={{ whiteSpace: 'normal', padding: '10px 12px', borderRadius: 10 }}>{t('sent')}</div>
+            : <button className="btn pri lg" style={{ width: '100%' }} disabled={state === 'sending'}>{state === 'sending' ? (mode === 'password' ? t('signingIn') : t('loading')) : mode === 'password' ? t('login') : t('sendLink')}<ArrowRight size={16} strokeWidth={1.5} /></button>}
+        </form>
+        <div className="small" style={{ textAlign: 'center', marginTop: 20, color: 'var(--ink-2)' }}>{tr('Chưa có tài khoản?', 'No account yet?')} <a href="#/login/lead" style={{ fontWeight: 500 }}>{tr('Đăng ký tư vấn', 'Get a consultation')}</a></div>
+      </div>
+    </AuthShell>
+  );
+}
+
+// Khung trang đăng nhập: trái = giới thiệu + hình động, phải = thẻ đăng nhập / đăng ký tư vấn
+function AuthShell({ children }) {
+  const [d, setD] = useState(null);
+  useEffect(() => { rpc('public_summary').then(setD).catch(() => {}); }, []);
+  art.setTr(tr);
+  const cur = d?.months?.[d.months.length - 1];
+  const net3 = useMemo(() => art.net(800, 800, 60, 5), []);
+  return (
+    <div className="auth">
+      <section className="side">
+        <div className="gridbg" />
+        <Svg className="netbg" viewBox="0 0 800 800" preserve="xMidYMid slice" html={net3} />
+        <div className="glow" style={{ width: 520, height: 520, left: -120, top: -80, background: 'rgba(233,172,63,.12)' }} />
+        <div style={{ position: 'relative', display: 'grid', gap: 18 }}>
+          <span className="chip">Lionbot AI · XAU/USD · MT5</span>
+          <h2 className="serif" style={{ fontSize: 46, lineHeight: 1.18, margin: 0 }}>{tr('Theo dõi bot AI của bạn', 'Track your AI bot')}<br /><span className="goldtext">{tr('mọi lúc, mọi nơi.', 'anytime, anywhere.')}</span></h2>
+          <p className="leadp">{tr('Vốn, lãi/lỗ từng ngày, trạng thái bot do AI giám sát và cảnh báo thị trường của từng tài khoản trong một màn hình.', 'Capital, daily P/L, AI-monitored bot status and market alerts for every account on one screen.')}</p>
+        </div>
+        <Svg viewBox="0 0 560 250" html={art.loginill()} style={{ width: '100%', position: 'relative' }} />
+        <div className="row" style={{ position: 'relative', gap: 28 }}>
+          <div><div className="small muted">{tr('Tài khoản đang chạy', 'Accounts running')}</div><div className="num" style={{ fontSize: 22, marginTop: 4 }}>{d?.accounts ?? '—'}</div></div>
+          <div><div className="small muted">{tr('Tháng này', 'This month')}</div><div className={'num ' + cls(cur?.pct)} style={{ fontSize: 22, marginTop: 4 }}>{cur?.pct != null ? (cur.pct > 0 ? '+' : '') + fmt(cur.pct) + '%' : '—'}</div></div>
+          <div><div className="small muted">{tr('Đồng bộ gần nhất', 'Last sync')}</div><div className="num" style={{ fontSize: 22, marginTop: 4 }}>{d?.updated_at ? new Date(d.updated_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }) : '—'}</div></div>
+        </div>
+      </section>
+      <section className="main"><div style={{ width: '100%', maxWidth: 420, display: 'grid', gap: 20 }}>
+        <div className="card gl authcard">{children}</div>
+        <div className="small muted" style={{ textAlign: 'center' }}>{tr('Giao dịch vàng có đòn bẩy, có thể mất vốn.', 'Leveraged gold trading can lose capital.')}</div>
+      </div></section>
+    </div>
+  );
+}
+
+// Đăng ký tư vấn: gửi về bảng leads + báo nhóm Telegram nội bộ
+function LeadForm() {
+  const [f, setF] = useState({ name: '', contact: '', mode: 'copy', capital: '$500 – $1.000', broker: '', ok: false });
+  const [state, setState] = useState(''); const [err, setErr] = useState('');
+  const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const send = async e => {
+    e.preventDefault(); setErr(''); setState('sending');
+    try { await rpc('submit_lead', { p: { name: f.name, contact: f.contact, mode: f.mode, capital: f.capital, broker: f.broker, lang: getLang() } }); setState('done'); }
+    catch (x) { setErr(x.message); setState(''); }
+  };
+  if (state === 'done') return <div className="av" style={{ display: 'grid', gap: 14, textAlign: 'center', justifyItems: 'center' }}><Seal size={72} /><h1 style={{ fontSize: 22, margin: 0, fontWeight: 500 }}>{tr('Đã nhận đăng ký', 'Request received')}</h1><div className="small" style={{ color: 'var(--ink-2)' }}>{tr('Đội ngũ Lionbot sẽ liên hệ bạn trong giờ làm việc.', 'The Lionbot team will contact you during business hours.')}</div><a className="btn" href="#/">{tr('Về trang chủ', 'Back to home')}</a></div>;
+  return (
+    <div className="av">
+      <h1 style={{ fontSize: 22, lineHeight: '28px', margin: 0, fontWeight: 500 }}>{tr('Đăng ký tư vấn', 'Get a consultation')}</h1>
+      <div className="small muted" style={{ margin: '4px 0 20px' }}>{tr('Đội ngũ liên hệ lại trong giờ làm việc. Tài khoản xem kết quả được tạo sau khi bạn bắt đầu chạy bot.', 'We will reach out during business hours. Your results login is created once your bot is running.')}</div>
+      <form className="form" onSubmit={send}>
+        <label>{tr('Họ và tên', 'Full name')}<input required minLength={2} value={f.name} onChange={set('name')} placeholder="Nguyễn Văn An" autoComplete="name" /></label>
+        <label>{tr('Số điện thoại hoặc Telegram', 'Phone or Telegram')}<input required minLength={5} value={f.contact} onChange={set('contact')} placeholder={tr('0901 234 567 hoặc @username', '+84 901 234 567 or @username')} /></label>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <label>{tr('Cách chạy', 'Setup')}<select value={f.mode} onChange={set('mode')}><option value="copy">Copy trading</option><option value="ea">{tr('EA trên VPS', 'EA on VPS')}</option><option value="chua_biet">{tr('Chưa biết', 'Not sure')}</option></select></label>
+          <label>{tr('Vốn dự kiến', 'Planned capital')}<select value={f.capital} onChange={set('capital')}><option>$500 – $1.000</option><option>$1.000 – $5.000</option><option>{tr('Trên $5.000', 'Over $5,000')}</option></select></label>
+        </div>
+        <label>{tr('Sàn đang dùng', 'Broker you use')} <span className="muted">({tr('không bắt buộc', 'optional')})</span><input value={f.broker} onChange={set('broker')} placeholder="Vantage, GTC…" /></label>
+        <label className="chk"><input type="checkbox" required checked={f.ok} onChange={set('ok')} /><span>{tr('Tôi đồng ý để Lionbot liên hệ và hiểu giao dịch vàng có rủi ro mất vốn.', 'I agree to be contacted and understand gold trading carries a risk of loss.')}</span></label>
+        {err && <div className="neg small">{err}</div>}
+        <button className="btn pri lg" style={{ width: '100%' }} disabled={state === 'sending'}>{state === 'sending' ? t('loading') : tr('Gửi đăng ký', 'Send request')}<ArrowRight size={16} strokeWidth={1.5} /></button>
+      </form>
+      <div className="small" style={{ textAlign: 'center', marginTop: 18 }}><a href="#/login">← {tr('Quay lại đăng nhập', 'Back to sign in')}</a></div>
+    </div>
   );
 }
 
@@ -143,7 +217,7 @@ export default function App() {
   else if (route[0] === 'guide') page = <Guide key={getLang()} slug={route[1]} />;
   else if (route[0] === 'b' && route[1]) page = <Branch token={route[1]} />;
   else if (route[0] === 'set-password') page = session ? <SetPassword session={session} /> : <Login />;
-  else if (route[0] === 'login') page = session ? <Redirect to="/app" /> : <Login />;
+  else if (route[0] === 'login') page = session ? <Redirect to="/app" /> : <Login lead={route[1] === 'lead'} />;
   else if (inApp && !session) page = <Login />;
   else if (route[0] === 'app' && route[1] === 'a' && route[2]) page = <AccountDetail id={route[2]} />;
   else if (route[0] === 'app' && route[1] === 'accounts') page = <Accounts me={me} />;
@@ -156,7 +230,7 @@ export default function App() {
   return (
     <>
       <header className={'top' + (menu ? ' open' : '')}><div className="wrap">
-        <a className="logo" href="#/" title="Trang chủ" onClick={() => setMenu(false)}><img src="/logo-128.png" alt="" width="28" height="28" /><b>Lion Bot</b></a>
+        <a className="logo" href="#/" title="Trang chủ" onClick={() => setMenu(false)}><img src="/logo-128.png" alt="" width="30" height="30" /><b>Lionbot</b></a>
         <nav className="tabs" onClick={() => setMenu(false)}>
           {session && <>{tab('/app', t('overview'))}{tab('/app/accounts', t('accounts'))}</>}
           {tab('/news', t('news'))}
@@ -176,7 +250,7 @@ export default function App() {
       {route[0] !== 'set-password' && <PwNudge session={session} />}
       {route[0] !== 'news' && <AlertBanner st={mst} />}
       {page}
-      <footer className="wrap small muted" style={{ paddingBottom: 24 }}>Lion Bot · v{VERSION}</footer>
+      <footer className="wrap small muted" style={{ paddingBottom: 24 }}>Lionbot · v{VERSION}</footer>
     </>
   );
 }

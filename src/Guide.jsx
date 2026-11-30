@@ -65,7 +65,7 @@ export default function Guide({ slug }) {
       <section className="hero">
         <Stamp>{tr('Hướng dẫn', 'Guides')}</Stamp>
         <h1 className="h-display" style={{ margin: 0 }}>{tr('Mở tài khoản & copy bot', 'Open an account & copy the bot')}</h1>
-        <p className="muted" style={{ margin: 0, maxWidth: 680 }}>{tr('Chọn sàn bạn dùng để xem hướng dẫn từng bước bằng hình ảnh và video: đăng ký, xác minh, nạp tiền và cài đặt copy bot Lion Bot.', 'Pick your broker to see step-by-step guides with screenshots and video: sign up, verify, deposit and set up Lion Bot copying.')}</p>
+        <p className="muted" style={{ margin: 0, maxWidth: 680 }}>{tr('Chọn sàn bạn dùng để xem hướng dẫn từng bước bằng hình ảnh và video: đăng ký, xác minh, nạp tiền và cài đặt copy bot Lionbot.', 'Pick your broker to see step-by-step guides with screenshots and video: sign up, verify, deposit and set up Lionbot copying.')}</p>
       </section>
       <section className="card">
         <div className="row" style={{ alignItems: 'center' }}>
@@ -290,7 +290,7 @@ export function GuideAdmin({ say }) {
         <div className="form">
           <F label="Tên sàn"><input id="gb-name" value={eb.name} onChange={e => setEb({ ...eb, name: e.target.value, slug: eb.id ? eb.slug : slugify(e.target.value) })} placeholder="Vantage" /></F>
           <F label="Đường dẫn (#/guide/…)"><input id="gb-slug" value={eb.slug || ''} onChange={e => setEb({ ...eb, slug: slugify(e.target.value) })} /></F>
-          <F label="Link đăng ký (link giới thiệu của Lion Bot)"><input id="gb-ref" type="url" value={eb.ref_link || ''} onChange={e => setEb({ ...eb, ref_link: e.target.value })} placeholder="https://…" /></F>
+          <F label="Link đăng ký (link giới thiệu của Lionbot)"><input id="gb-ref" type="url" value={eb.ref_link || ''} onChange={e => setEb({ ...eb, ref_link: e.target.value })} placeholder="https://…" /></F>
           <F label="Mã giới thiệu / IB (nếu có)"><input id="gb-code" value={eb.ref_code || ''} onChange={e => setEb({ ...eb, ref_code: e.target.value })} /></F>
           <F label="Thứ tự hiển thị"><input id="gb-sort" type="number" value={eb.sort ?? 0} onChange={e => setEb({ ...eb, sort: e.target.value })} /></F>
           <F label="Hiển thị cho khách"><label className="row" style={{ gap: 8 }}><input type="checkbox" style={{ width: 18, height: 18 }} checked={eb.published !== false} onChange={e => setEb({ ...eb, published: e.target.checked })} />Đang hiện</label></F>

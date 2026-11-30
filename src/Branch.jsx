@@ -55,7 +55,7 @@ export default function Branch({ token }) {
     <main className="wrap">
       <section className="hero" style={{ gridTemplateColumns: 'minmax(0,1fr) auto', alignItems: 'center' }}>
         <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
-          <Stamp>{tr('Hệ thống Lion Bot · nhánh', 'Lion Bot network · branch')}</Stamp>
+          <Stamp>{tr('Hệ thống Lionbot · nhánh', 'Lionbot network · branch')}</Stamp>
           <h1 className="h-display" style={{ margin: 0 }}>{b.name}</h1>
           <p className="muted" style={{ margin: 0, maxWidth: 640 }}>{b.intro || tr(<>Kết quả thật của <b>tài khoản master</b>{b.leader ? <> do <b>{b.leader}</b> quản lý</> : ''}, cập nhật tự động mỗi ngày từ MT5. Khách hàng có thể xem để copy theo.</>, <>Real results of the <b>master account</b>{b.leader ? <> managed by <b>{b.leader}</b></> : ''}, updated automatically every day from MT5. Customers can follow it to copy.</>)}</p>
           {contact && <div className="row">{contact}</div>}
@@ -107,7 +107,7 @@ export default function Branch({ token }) {
       </>}
 
       <section className="card row" style={{ gap: 12 }}>
-        <span className="grow small muted">{tr('Muốn xem tài khoản của chính bạn? Đăng nhập bằng email đã đăng ký với Lion Bot.', 'Want to see your own account? Sign in with the email you registered with Lion Bot.')}</span>
+        <span className="grow small muted">{tr('Muốn xem tài khoản của chính bạn? Đăng nhập bằng email đã đăng ký với Lionbot.', 'Want to see your own account? Sign in with the email you registered with Lionbot.')}</span>
         {contact}<a className="btn" href="#/login">{t('login')}</a><a className="btn" href="#/news">{tr('Tin tức vàng', 'Gold news')}</a>
       </section>
       <p className="disclaimer">{t('disclaimer')}</p>
