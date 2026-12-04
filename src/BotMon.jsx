@@ -137,6 +137,16 @@ function AlertTable({ rows, onHandle }) {
 
 // ------------------------------------------------------------ chi tiết 1 tài khoản
 const RANGES = [[6, '6 giờ'], [24, '24 giờ'], [72, '3 ngày'], [168, '7 ngày'], [720, '30 ngày']];
+// chú thích ô DCA dương (bot GOLD V2.1, dev 04/12/2026). DP_TP, DP_Lot: bot mới bỏ, bản ghi cũ vẫn hiện.
+const CFG_NOTE = {
+  DP_DD: 'DD kích hoạt DCA dương (%) · chuẩn mới 0.1', DP_Step: 'Bước giá DCA dương · chuẩn mới 1.0', DP_Mul: 'Hệ số nhân lot · chuẩn mới 1.3',
+  DP_MaxLot: 'Lot tối đa · chuẩn mới 0.1 × vốn(k)', DP_CapPct: 'Trần % · 30', DP_RetPct: 'Trailing: lãi vượt TP hồi % này thì chốt (mặc định 70)',
+  DP_TP: 'Ô cũ, bot mới đã bỏ', DP_Lot: 'Ô cũ, bot mới đã bỏ',
+  DPE_LotPct: 'Lot lệnh đầu mỗi lượt = % lệch lot rổ (mặc định 15)', DPE_GrpPct: 'Giới hạn lot mỗi lượt theo % trần, 0 = tắt',
+  DPE_RevTF: 'Khung nến đảo (1=M1, 5=M5, 15=M15, 16385=H1)', DPE_TPPx: 'TP mỗi lượt = tổng lot lượt × số giá này (mặc định 1.5)'
+};
+const TF = { 1: 'M1', 5: 'M5', 15: 'M15', 30: 'M30', 16385: 'H1', 16388: 'H4', 16408: 'D1' };
+
 function Detail({ id, say }) {
   const [hours, setHours] = useState(24);
   const [d, setD] = useState(null); const [err, setErr] = useState('');
@@ -219,7 +229,7 @@ function Detail({ id, say }) {
             <div className="row"><label className="field" style={{ width: 'min(260px,100%)' }}><input id="bm-cq" type="search" placeholder="Tìm tên thông số…" value={cq} onChange={e => setCq(e.target.value)} /></label>
               <span className="small muted">Cập nhật {vn(d.config.updated_at)} · ô vàng là thông số đã đổi gần đây · ô đỏ là lệch cài đặt chuẩn</span></div>
             <div className="tbl" style={{ maxHeight: '55vh', overflowY: 'auto' }}><table><thead><tr><th>Thông số</th><th>Giá trị</th><th>Chuẩn{d.check?.preset ? ' (' + d.check.preset + ')' : ''}</th><th>Đổi lần cuối</th></tr></thead><tbody>
-              {keys.map(k => <tr key={k} style={diff[k] ? { background: 'var(--loss-soft)' } : changed[k] ? { background: 'var(--brand-soft)' } : null}><td className="num small">{k}</td><td className={'num small' + (diff[k] ? ' neg' : '')}>{String(settings[k])}</td>
+              {keys.map(k => <tr key={k} style={diff[k] ? { background: 'var(--loss-soft)' } : changed[k] ? { background: 'var(--brand-soft)' } : null}><td className="num small">{k}{CFG_NOTE[k] && <div className="muted" style={{ fontFamily: 'var(--font-body, inherit)' }}>{CFG_NOTE[k]}</div>}</td><td className={'num small' + (diff[k] ? ' neg' : '')}>{String(settings[k])}{k === 'DPE_RevTF' && TF[String(settings[k])] ? ' (' + TF[String(settings[k])] + ')' : ''}</td>
                 <td className="num small">{k in std ? <>{String(std[k])} {diff[k] ? <span className="neg">lệch</span> : <span className="pos">✓</span>}</> : ''}</td><td className="small muted">{changed[k] ? vn(changed[k]) : ''}</td></tr>)}
             </tbody></table></div>
             <div className="label">Lịch sử thay đổi</div>

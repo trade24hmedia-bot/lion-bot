@@ -54,8 +54,16 @@ function Logo({ b, size = 56 }) {
     : <span style={{ width: size, height: size, borderRadius: 12, background: 'var(--brand-soft)', color: 'var(--brand)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: size * 0.42, flex: 'none' }}>{b.name.slice(0, 1)}</span>;
 }
 
+// file PDF cài đặt bot: mỗi mức vốn 1 file (bot vốn Nk mở đúng link _Nk; bản gốc ADMIN/USER dùng _5k)
+const CAPS = Array.from({ length: 20 }, (_, i) => i + 1);
+const pdfVi = n => `/downloads/LION_HuongDan_GOLD_V2.1_${n}k.pdf`;
+const pdfEn = n => `/downloads/LION_Guide_GOLD_V2.1_${n}k.pdf`;
+const readCap = () => { try { const n = Number(localStorage.getItem('lb_guide_cap')); return CAPS.includes(n) ? n : 5; } catch { return 5; } };
+
 // ------------------------------------------------------------ trang khách
 export default function Guide({ slug }) {
+  const [cap, setCap] = useState(readCap);
+  const pickCap = v => { const n = Number(v); setCap(n); try { localStorage.setItem('lb_guide_cap', String(n)); } catch {} };
   const [brokers, setBrokers] = useState(null); const [steps, setSteps] = useState([]); const [secs, setSecs] = useState([]); const [err, setErr] = useState('');
   useEffect(() => {
     Promise.all([sb.from('guide_brokers').select('*').eq('published', true).order('sort').order('name'), sb.from('guide_steps').select('id,broker_id,section,sort,title,title_en,body,body_en,images,video_url').order('sort'), sb.from('guide_sections').select('*').order('sort')])
@@ -90,9 +98,11 @@ export default function Guide({ slug }) {
         <div className="row" style={{ alignItems: 'center' }}>
           <span style={{ flex: 'none', width: 40, height: 40, borderRadius: 8, background: 'var(--surface-200)', display: 'grid', placeItems: 'center', color: 'var(--brand)' }}><BookOpen size={20} strokeWidth={1.5} /></span>
           <div className="grow" style={{ minWidth: 0 }}><div className="title">{tr('Tài liệu cài đặt bot · LION PREMIUM BOT GOLD V2.1', 'Bot settings guide · LION PREMIUM BOT GOLD V2.1')}</div>
-            <div className="small muted">{tr('Hướng dẫn cài đặt thông số cho mọi mức vốn, tài khoản CENT (USC). File PDF, bấm để tải về máy.', 'Settings for every capital level, CENT (USC) accounts. PDF file, tap to download.')}</div></div>
-          <a className="btn pri" href="/downloads/LION_HuongDan_GOLD_V2.1.pdf" download><Download size={16} strokeWidth={1.5} />Tiếng Việt</a>
-          <a className="btn" href="/downloads/LION_Guide_GOLD_V2.1.pdf" download><Download size={16} strokeWidth={1.5} />English</a>
+            <div className="small muted">{tr('Mỗi mức vốn có 1 file riêng (tài khoản CENT, USC). Chọn đúng mức vốn của bạn rồi bấm tải file PDF.', 'One file per capital level (CENT accounts, USC). Pick your capital, then download the PDF.')}</div></div>
+          <label className="field" style={{ width: 'auto' }}><select id="guide-cap" aria-label={tr('Mức vốn', 'Capital')} value={cap} onChange={e => pickCap(e.target.value)}>
+            {CAPS.map(n => <option key={n} value={n}>{tr('Vốn ', 'Capital ')}{n}k USC</option>)}</select></label>
+          <a className="btn pri" href={pdfVi(cap)} download><Download size={16} strokeWidth={1.5} />Tiếng Việt · {cap}k</a>
+          <a className="btn" href={pdfEn(cap)} download><Download size={16} strokeWidth={1.5} />English · {cap}k</a>
         </div>
       </section>
       <div className="guide-grid">

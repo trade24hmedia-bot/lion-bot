@@ -98,7 +98,7 @@ export default function Branch({ token }) {
               {[...d.months].reverse().map(m => <tr key={m.month}><td>{m.month.slice(5)}/{m.month.slice(0, 4)}</td><td className={'r num ' + cls(m.pct)}>{pct(m.pct)}</td><td className={'r num ' + cls(m.net_usd)}>{signedUsd(m.net_usd)}</td><td className="r num">{m.days}</td></tr>)}
             </tbody></table></div>}
           </section>
-          <section className="card"><div className="title">{tr('Kết quả từng ngày', 'Daily results')} · {range.label}</div>
+          <section className="card"><div className="title">{tr('Kết quả từng ngày', 'Daily results')} · {range.label}</div><div className="small muted">{tr('Lãi/lỗ ròng = Lợi nhuận + Phí qua đêm + Hoa hồng', 'Net P/L = Profit + Swap + Commission')}</div>
             {d.days?.length ? <div className="tbl" style={{ maxHeight: 460, overflowY: 'auto' }}><table><thead><tr><th>{tr('Ngày', 'Date')}</th><th className="r">%</th><th className="r">{t('profit')}</th><th className="r">{tr('DD ngày', 'Daily DD')}</th></tr></thead><tbody>
               {d.days.map(x => <tr key={x.date}><td>{vnDate(x.date)}</td><td className={'r num ' + cls(x.ret)}>{pct(x.ret)}</td><td className={'r num ' + cls(x.net_usd)}>{signedUsd(x.net_usd)}</td><td className="r num">{x.dd != null ? fmt(x.dd) + '%' : '—'}</td></tr>)}
             </tbody></table></div> : <div className="empty">{tr('Chưa có kết quả trong kỳ này', 'No results in this period')}</div>}

@@ -1,10 +1,6 @@
 # File hướng dẫn bot: tải thẳng về máy (link ghi cứng trong bot, không đổi tên / thư mục)
-/downloads/LION_HuongDan_GOLD_V2.1.pdf
+# Từ 04/12/2026 mỗi mức vốn 1 file: LION_HuongDan_GOLD_V2.1_<N>k.pdf (VI) · LION_Guide_GOLD_V2.1_<N>k.pdf (EN), N = 1…20
+/downloads/*
   Content-Type: application/pdf
-  Content-Disposition: attachment; filename="LION_HuongDan_GOLD_V2.1.pdf"
-  Cache-Control: public, max-age=300
-
-/downloads/LION_Guide_GOLD_V2.1.pdf
-  Content-Type: application/pdf
-  Content-Disposition: attachment; filename="LION_Guide_GOLD_V2.1.pdf"
+  Content-Disposition: attachment
   Cache-Control: public, max-age=300

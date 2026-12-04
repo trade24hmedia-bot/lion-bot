@@ -168,7 +168,8 @@ function Daily({ rows, mask }) {
   return (
     <section className="card">
       <div className="row"><div className="title grow">{tr('Kết quả từng ngày', 'Daily results')}</div><button type="button" className="btn sm" onClick={csv}><Download size={14} strokeWidth={1.5} />CSV</button></div>
-      <div className="tbl"><table><thead><tr><th>{tr('Ngày', 'Date')}</th><th className="r">{tr('Lãi/lỗ', 'P/L')}</th><th className="hide-sm" style={{ width: '38%' }} /><th className="r">{tr('Cộng dồn', 'Cumulative')}</th></tr></thead><tbody>
+      <div className="small muted">{tr('Lãi/lỗ RÒNG mỗi ngày = Lợi nhuận + Phí qua đêm + Hoa hồng (khớp dòng "Kết quả lần đóng" trên Telegram; cột "Lợi nhuận" trên bảng bot chưa gồm phí qua đêm).', 'Daily NET P/L = Profit + Swap + Commission (matches "closing result" on Telegram; the bot panel "Profit" column excludes swap).')}</div>
+      <div className="tbl"><table><thead><tr><th>{tr('Ngày', 'Date')}</th><th className="r">{tr('Lãi/lỗ ròng', 'Net P/L')}</th><th className="hide-sm" style={{ width: '38%' }} /><th className="r">{tr('Cộng dồn', 'Cumulative')}</th></tr></thead><tbody>
         {(all ? list : list.slice(0, 10)).map(r => { const v = Number(r.net_usd) || 0; return (
           <tr key={r.date}><td className="num">{vnDate(r.date)}</td><td className={'r num ' + cls(v)}>{signedUsd(v)}</td>
             <td className="hide-sm"><span style={{ display: 'flex', height: 8 }}><span style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>{v < 0 && <span style={{ width: Math.abs(v) / mx * 100 + '%', background: 'var(--loss)', borderRadius: '4px 0 0 4px' }} />}</span><span style={{ width: 1, background: 'var(--line-strong)' }} /><span style={{ flex: 1 }}>{v > 0 && <span style={{ display: 'block', height: '100%', width: v / mx * 100 + '%', background: 'var(--profit)', borderRadius: '0 4px 4px 0' }} />}</span></span></td>

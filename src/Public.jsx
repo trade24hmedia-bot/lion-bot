@@ -178,7 +178,7 @@ export default function Public({ session }) {
           </div>
           <div className="card rv" style={{ padding: '20px 12px 8px' }}>
             <div className="row" style={{ padding: '0 12px' }}><div className="grow" style={{ fontWeight: 500 }}>{tr('7 ngày gần nhất', 'Last 7 days')}</div><span className="small muted">{tr('Số tổng, không hiện tài khoản khách', 'Totals only, no client accounts')}</span></div>
-            <div className="tbl"><table><thead><tr><th>{tr('Ngày', 'Date')}</th><th style={{ width: '45%' }} /><th className="r">{tr('Lãi/lỗ', 'P/L')}</th></tr></thead><tbody>
+            <div className="tbl"><table><thead><tr><th>{tr('Ngày', 'Date')}</th><th style={{ width: '45%' }} /><th className="r">{tr('Lãi/lỗ ròng', 'Net P/L')}</th></tr></thead><tbody>
               {last7.map(x => <tr key={x.date}><td className="num">{vnDate(x.date).slice(0, 5)}</td><td style={{ verticalAlign: 'middle' }}><div style={{ height: 8, borderRadius: 4, width: Math.abs(x.net) / mx * 100 + '%', minWidth: 6, background: x.net >= 0 ? 'linear-gradient(90deg,rgba(47,191,134,.25),var(--profit))' : 'linear-gradient(90deg,rgba(240,86,110,.25),var(--loss))' }} /></td><td className={'r num ' + cls(x.net)}>{signedUsd(x.net)}</td></tr>)}
             </tbody></table></div>
           </div>
