@@ -160,7 +160,7 @@ function AccountsAdmin({ editor, say }) {
   const [vpsList, loadVps] = useTable('vps', 'name');
   const [systems] = useTable('systems', 'name');
   const [status, setStatus] = useState({});
-  const [edit, setEdit] = useState(null); const [saving, setSaving] = useState(false); const [q, setQ] = useState('');
+  const [edit, setEdit] = useState(null); const [saving, setSaving] = useState(false); const [q, setQ] = useState(''); const [showOff, setShowOff] = useState(false);
   useEffect(() => {
     rpc('staff_ea_seen').then(data => { const m = {}; (data || []).forEach(r => { m[r.account_id] = r; }); setStatus(m); }).catch(() => {});
   }, [rows]);
@@ -229,7 +229,22 @@ function AccountsAdmin({ editor, say }) {
   const sname = id => systems?.find(x => x.id === id)?.name || '';
   const uniq = k => Array.from(new Set(rows.map(r => r[k]).filter(Boolean))).sort();
   const pending = rows.filter(a => a.approved === false || a.blocked);
-  const list = rows.filter(a => a.approved !== false && (!q || (a.account_no + ' ' + cname(a.customer_id) + ' ' + (a.broker || '')).toLowerCase().includes(q.toLowerCase())));
+  const all = rows.filter(a => a.approved !== false && (!q || (a.account_no + ' ' + cname(a.customer_id) + ' ' + (a.broker || '')).toLowerCase().includes(q.toLowerCase())));
+  const nOff = all.filter(a => a.status === 'stopped').length;
+  const list = showOff ? all : all.filter(a => a.status !== 'stopped');
+  // ngừng dùng: ẩn khỏi danh sách, GIỮ lịch sử (kết quả ngày, chia lợi nhuận, số tổng cũ)
+  const setOff = async (a, off) => {
+    if (off && !confirm('Ngừng dùng tài khoản ' + a.account_no + '?\nTài khoản ẩn khỏi danh sách, lịch sử vẫn giữ nguyên. Bật lại được bất cứ lúc nào.')) return;
+    const { error } = await sb.from('accounts').update({ status: off ? 'stopped' : 'active' }).eq('id', a.id); if (error) return say(error.message);
+    setEdit(null); load(); say(off ? 'Đã ngừng dùng ' + a.account_no + ' (đã ẩn)' : 'Đã dùng lại ' + a.account_no);
+  };
+  // xóa hẳn: mất toàn bộ dữ liệu của TK (kết quả ngày, nạp rút, chia lợi nhuận, sự kiện bot…)
+  const delAcc = async a => {
+    const v = prompt('XÓA HẲN tài khoản ' + a.account_no + ' cùng TOÀN BỘ dữ liệu: kết quả từng ngày, nạp rút, chia lợi nhuận, sự kiện bot. Số tổng các tháng cũ sẽ thay đổi, KHÔNG khôi phục được.\n\nNếu chỉ muốn cho gọn danh sách, bấm Hủy rồi chọn "Ngừng dùng".\n\nGõ lại số tài khoản để xác nhận xóa:');
+    if (v == null) return; if (v.trim() !== String(a.account_no)) return say('Số tài khoản không khớp, chưa xóa');
+    const { error } = await sb.from('accounts').delete().eq('id', a.id); if (error) return say(error.message);
+    setEdit(null); load(); say('Đã xóa hẳn tài khoản ' + a.account_no);
+  };
   const vUse = id => rows.filter(a => a.vps_id === id).length;
   const e = edit;
   const setBlock = async (a, v) => { if (v && !confirm('Chặn tài khoản ' + a.account_no + '? Web sẽ bỏ qua mọi dữ liệu bot gửi từ tài khoản này.')) return; const { error } = await sb.from('accounts').update({ blocked: v }).eq('id', a.id); if (error) return say(error.message); load(); say(v ? 'Đã chặn' : 'Đã bỏ chặn'); };
@@ -256,11 +271,12 @@ function AccountsAdmin({ editor, say }) {
       <div className="row"><div className="title grow">Tài khoản giao dịch ({list.length})</div>
         <label className="field" style={{ width: 'min(260px,100%)' }}><input id="acc-q" type="search" placeholder="Tìm số TK, khách, sàn…" value={q} onChange={ev => setQ(ev.target.value)} /></label>
         {editor && <button className="btn pri" onClick={openNew}>+ Thêm tài khoản</button>}</div>
-      <p className="small muted" style={{ margin: 0 }}>Kỹ thuật nhập sau khi cài bot. Bot gửi dữ liệu theo số tài khoản + server bằng một mã bí mật chung (xem tab Kết nối bot).</p>
+      <p className="small muted" style={{ margin: 0 }}>Kỹ thuật nhập sau khi cài bot. Bot gửi dữ liệu theo số tài khoản + server bằng một mã bí mật chung (xem tab Kết nối bot). TK khách không dùng nữa: bấm số TK → <b>Ngừng dùng</b> để ẩn (giữ lịch sử), hoặc <b>Xóa hẳn</b>.</p>
+      {nOff > 0 && <label className="row small" style={{ gap: 8, justifySelf: 'start', cursor: 'pointer' }}><input type="checkbox" style={{ width: 16, height: 16 }} checked={showOff} onChange={ev => setShowOff(ev.target.checked)} />Hiện cả {nOff} tài khoản đã ngừng dùng</label>}
       <div className="tbl"><table><thead><tr><th>Số TK</th><th>Khách</th><th>Sàn</th><th className="r">Chia</th><th>Dữ liệu EA</th></tr></thead><tbody>
         {list.map(a => { const s = status[a.id]; return (
           <tr key={a.id}>
-            <td className={editor ? 'click num' : 'num'} onClick={() => editor && openEdit(a)} style={{ cursor: editor ? 'pointer' : 'default' }}>{a.account_no}<div className="small muted">{a.currency}{a.status === 'stopped' ? ' · đã dừng' : ''}</div></td>
+            <td className={editor ? 'click num' : 'num'} onClick={() => editor && openEdit(a)} style={{ cursor: editor ? 'pointer' : 'default' }}>{a.account_no}<div className="small muted">{a.currency}{a.status === 'stopped' ? ' · ngừng dùng' : ''}</div></td>
             <td>{cname(a.customer_id)}{a.bot_end && <div className="small muted">Bot hết hạn {vnDate(a.bot_end)}</div>}</td><td>{a.broker || ''}<div className="small muted">{a.server || ''}</div></td><td className="r num">{fmt(a.share_pct, 0)}%</td>
             <td>{s?.last_seen ? <><span className={'pill ' + (s.stale_days >= 3 ? 'bad' : 'ok')}>{s.stale_days >= 3 ? 'Ngừng ' + s.stale_days + ' ngày' : 'Đang gửi'}</span><div className="small muted">Lần cuối {new Date(s.last_seen).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' })}</div></> : <span className="pill mut">Chưa nhận</span>}</td>
           </tr>); })}
@@ -268,7 +284,10 @@ function AccountsAdmin({ editor, say }) {
       <datalist id="dl-brokers">{uniq('broker').map(x => <option key={x} value={x} />)}</datalist>
       <datalist id="dl-servers">{uniq('server').map(x => <option key={x} value={x} />)}</datalist>
       <datalist id="dl-bots">{uniq('bot_name').map(x => <option key={x} value={x} />)}</datalist>
-      {e && <Modal title={e.id ? 'Sửa tài khoản · ' + e.account_no : 'Thêm tài khoản sau khi cài bot'} onClose={() => setEdit(null)} onSave={save} saving={saving}>
+      {e && <Modal title={e.id ? 'Sửa tài khoản · ' + e.account_no : 'Thêm tài khoản sau khi cài bot'} onClose={() => setEdit(null)} onSave={save} saving={saving}
+        extra={e.id && (() => { const a = rows.find(x => x.id === e.id) || e; return <span className="row" style={{ gap: 6 }}>
+          {a.status === 'stopped' ? <button type="button" className="btn" onClick={() => setOff(a, false)}>Dùng lại</button> : <button type="button" className="btn" onClick={() => setOff(a, true)}>Ngừng dùng (ẩn)</button>}
+          <button type="button" className="btn" style={{ color: 'var(--loss)' }} onClick={() => delAcc(a)}>Xóa hẳn</button></span>; })()}>
         <div className="form">
           <Sec>1. Khách hàng</Sec>
           <F label="Khách" wide><select id="acc-cus" value={e.cust || ''} onChange={ev => set('cust', ev.target.value)}>
